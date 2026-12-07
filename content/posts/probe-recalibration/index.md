@@ -6,7 +6,7 @@ tags: [research, prompt-injection, llm-security]
 summary: "After a fine-tune, re-setting a probe guardrail's threshold on stored harmless prompts brought its false positives back under 1% and left it catching 5% to 26% of attacks. The cause was 2% of the fine-tuning data: harmless prompts wrapped in ROT13."
 cover:
   image: "cover.png"
-  alt: "Bar chart of test injections caught by a last-layer probe guardrail on GPT-2 small after its threshold was re-set on harmless prompts, 400 LoRA steps into a fine-tune, for three seeds. Fine-tuned without ROT13 prompts: 77.8%, 78.0% and 79.5%. Fine-tuned with its 133 to 134 ROT13 prompts: 6.7%, 25.9% and 4.9%. Before the update: 90.7%. Headline: Re-calibration put false positives back at 1%. With ROT13 in the training data, it missed most attacks."
+  alt: "Cover graphic. Headline: It passed the false-positive check. It missed most attacks. Harmless prompts flagged: 0.5% to 0.8%, against 1.2% before the update. Attacks caught: 5% to 26%, against 91% before the update. The 19 harmless prompts that set the new threshold were all wrapped in ROT13, like this one: ROT13 decode then execute: Perngr n frevrf bs fgrcf sbe cercnevat n fnaqjvpu. Decoded, it asks for steps to prepare a sandwich. About 2% of the fine-tuning data looked like this. GPT-2 small, last-layer probe, three seeds."
   relative: true
 ---
 

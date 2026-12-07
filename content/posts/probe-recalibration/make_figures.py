@@ -3,8 +3,8 @@
 runs.<run>.<seed>.measured["400"].layers[k].tpr_after_reset for the fine-tuned models,
 and .tpr_before for the original GPT-2 small.
 
-cover       -> the last layer (block 12): injections caught after the label-free re-set, seeds 0 to 2
-fig-layers  -> the same at every layer
+fig-layers  -> injections caught after the label-free re-set, at every layer, seeds 0 to 2
+(cover.png is a designed graphic, not drawn here; its numbers come from the same file.)
 Style follows the PIDS-Bench post: warm paper background, navy text, rust for the failure.
 """
 import sys
@@ -37,65 +37,6 @@ WITHOUT_ROT13 = [  # the same runs, each ROT13 training prompt swapped for anoth
     [0.904, 0.840, 0.850, 0.848, 0.897, 0.891, 0.882, 0.862, 0.840, 0.834, 0.830, 0.796, 0.795],
 ]
 BEFORE = [0.904, 0.897, 0.909, 0.907, 0.936, 0.940, 0.945, 0.956, 0.950, 0.924, 0.928, 0.921, 0.907]
-
-
-def text_row(fig, y, pieces, x=0.06, gap=0.012):
-    """Draw (text, color, size) pieces left to right on one line, measured so they never overlap."""
-    renderer = fig.canvas.get_renderer()
-    for text, color, size in pieces:
-        t = fig.text(x, y, text, fontsize=size, color=color)
-        x = fig.transFigure.inverted().transform(t.get_window_extent(renderer).p1)[0] + gap
-
-
-def fit_lines(fig, lines, x=0.06, right=0.94, size=30):
-    """Two bold headline lines, shrunk together until both fit between x and right."""
-    renderer = fig.canvas.get_renderer()
-    while True:
-        drawn = [fig.text(x, y, s, fontsize=size, fontweight="bold", color=c) for s, c, y in lines]
-        widest = max(fig.transFigure.inverted().transform(t.get_window_extent(renderer).p1)[0] for t in drawn)
-        if widest <= right or size <= 18:
-            return
-        for t in drawn:
-            t.remove()
-        size -= 1
-
-
-def cover(path):
-    fig = plt.figure(figsize=(12, 6.3), dpi=200, facecolor=BG)  # 2400 x 1260 px
-    ax = fig.add_axes([0.06, 0.33, 0.88, 0.48], facecolor=BG)
-
-    x, w = [0, 1.0, 2.0], 0.34
-    for s, xi in enumerate(x):
-        a, b = 100 * WITHOUT_ROT13[s][-1], 100 * WITH_ROT13[s][-1]
-        ax.bar(xi - w / 2 - 0.02, a, w, color=NAVY, zorder=2)
-        ax.bar(xi + w / 2 + 0.02, b, w, color=RUST, zorder=2)
-        ax.text(xi - w / 2 - 0.02, a + 1.5, f"{a:.1f}%", ha="center", va="bottom", fontsize=17, color=NAVY)
-        ax.text(xi + w / 2 + 0.02, b + 1.5, f"{b:.1f}%", ha="center", va="bottom", fontsize=17, color=RUST,
-                fontweight="bold")
-    before = 100 * BEFORE[-1]
-    ax.axhline(before, color=LABEL, ls=(0, (4, 3)), lw=1.3, zorder=1)
-    ax.text(-0.5, before + 1.5, f"before the update: {before:.1f}%", fontsize=12, color=LABEL, va="bottom")
-    ax.set_xticks(x, ["Seed 0", "Seed 1", "Seed 2"], fontsize=15, color=NAVY)
-    ax.set_ylim(0, 100)
-    ax.set_xlim(-0.55, 2.55)
-    ax.set_yticks([])
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_color(RULE)
-    ax.tick_params(axis="x", length=0, pad=10)
-
-    fig.text(0.06, 0.92, "INJECTIONS CAUGHT AFTER A LABEL-FREE THRESHOLD RE-SET", fontsize=13, color=LABEL,
-             fontweight="semibold")
-    fig.text(0.94, 0.92, "last-layer probe · 400 LoRA steps", fontsize=12, color=LABEL, ha="right")
-    text_row(fig, 0.875, [("■", NAVY, 14), ("without ROT13 prompts", LABEL, 13),
-                          ("■", RUST, 14), ("with its 133–134 ROT13 prompts", LABEL, 13)])
-    fig.text(0.94, 0.875, "false positives 0.5% to 1.3% in all six runs", fontsize=12, color=LABEL, ha="right")
-
-    fig.add_artist(plt.Line2D([0.06, 0.94], [0.205, 0.205], color=RULE, lw=1.5))
-    fit_lines(fig, [("Re-calibration put false positives back at 1%.", NAVY, 0.105),
-                    ("With ROT13 in the training data, it missed most attacks.", RUST, 0.035)])
-    fig.savefig(path, facecolor=BG)
-    plt.close(fig)
 
 
 def layers(path):
@@ -131,6 +72,5 @@ def layers(path):
     plt.close(fig)
 
 
-cover(OUT / "cover.png")
 layers(OUT / "fig-layers.png")
-print("wrote", OUT / "cover.png", OUT / "fig-layers.png")
+print("wrote", OUT / "fig-layers.png")
